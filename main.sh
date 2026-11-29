@@ -1,28 +1,28 @@
 #! /usr/bin/bash
 shopt -s extglob
 
-# createDB selectDB renameDB DropDB
-# createTB selectTB insertTB DropTB 
-
 if [ -e /home/shawdaz/iti/bash_script/project ]
 then
-cd /home/shawdaz/iti/bash_script/project
-echo "DBMS is ready"
+    cd /home/shawdaz/iti/bash_script/project
+    echo "DBMS is ready"
 
 else
-mkdir /home/shawdaz/iti/bash_script/project
-cd /home/shawdaz/iti/bash_script/project
-echo "DBMS is ready"
+    mkdir /home/shawdaz/iti/bash_script/project
+    cd /home/shawdaz/iti/bash_script/project
+    echo "DBMS is ready"
 fi
 
 if [ ! -e /home/shawdaz/iti/bash_script/project/databases ]
 then
-mkdir /home/shawdaz/iti/bash_script/project/databases
+    mkdir /home/shawdaz/iti/bash_script/project/databases
 fi
 
 select option in createDB show_databases selectDB dropDB renameDB exit
 do
+current_database=""
+
 case $option in 
+
 
 "exit")
     break
@@ -51,9 +51,9 @@ case $option in
     read -p "Please Enter Database name: " selectedDb
     if [[ -e ./databases/$selectedDb && -r ./databases/$selectedDb ]]
     then
-        cd ./databases/$selectedDb
+        current_database=$selectedDb
         echo "$selectedDb Database is selected"
-        . ../../dml.sh
+        . ./dml.sh
     else
         echo "Database is not exist"
     fi

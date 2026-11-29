@@ -39,16 +39,16 @@ do
         read -p "do you want this column to be the primary key? (y/n): " pk_choice
         if [[ $pk_choice == "y" ]]; then
             pk_flag=1
-            echo "$col_name:$col_type:PK" >> ".$tableName"
+            echo "$col_name:$col_type:PK" >> "./databases/$current_database/.$tableName"
         elif [[ $pk_choice == "n" ]]; then
-            echo "$col_name:$col_type" >> ".$tableName"
+            echo "$col_name:$col_type" >> "./databases/$current_database/.$tableName"
         else
             echo "Invalid choice!"
             ((i--))
             continue
         fi
     else
-        echo "$col_name:$col_type" >> ".$tableName"
+        echo "$col_name:$col_type" >> "./databases/$current_database/.$tableName"
     fi
 done
 echo "Table $tableName created successfully."

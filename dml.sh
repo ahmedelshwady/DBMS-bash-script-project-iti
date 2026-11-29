@@ -21,16 +21,23 @@ case $option in
         fi
     done
     
-    if [ -f "$tableName" ]; then
+    if [ -f "./databases/$current_database/$tableName" ]; then
         echo "Table already exists."
     else
-        touch "$tableName" ".$tableName"
-        . ../../create_table.sh
+        touch "./databases/$current_database/$tableName" 
+        touch "./databases/$current_database/.$tableName"
+        . ./create_table.sh
     fi
 ;;
 
 "show_tables")
+    if [[ $(ls ./databases/$current_database) == "" ]]; then
+        echo "No tables found in the database."
+    else
+        ls ./databases/$current_database
+    fi
 ;;
+
 
 "dropTable")
 ;;
@@ -39,6 +46,12 @@ case $option in
 ;;
 
 "insertData")
+    read -p "Enter table name to insert data into: " tableName
+    if [ ! -f "./databases/$current_database/$tableName" ]; then
+        echo "Table does not exist."
+    else
+        . ./insert_data.sh
+    fi
 ;;
 
 "updateData")
