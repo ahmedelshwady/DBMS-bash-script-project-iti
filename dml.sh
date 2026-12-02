@@ -43,6 +43,14 @@ case $option in
 ;;
 
 "selectData")
+## prompt the user to choose a table and validate if  it exist
+	read -p "Enter table name to select the data from: " tableName
+	  if [ ! -f "./databases/$current_database/$tableName" ]; then
+	    echo "Table does not exist."
+	  else
+## run the select data script
+	. ./select.sh
+	fi
 ;;
 
 "insertData")
@@ -58,6 +66,13 @@ case $option in
 ;;
 
 "deleteData")
+	read -p "Are you sure you want to delete? (y/n)? " y
+
+	if [[ $y == "y" ]]; then
+    		. ./delete_date.sh
+	else
+    		break
+	fi
 ;;
 
 *)
