@@ -67,6 +67,14 @@ case $option in
 ;;
 
 "updateRow")
+    read -p "Enter table name to update it's Row : " tableName
+    if [ ! -f "./databases/$current_database/$tableName" ]; then
+        echo "Table does not exist."
+    elif [ ! -w "./databases/$current_database/$tableName" ]; then
+        echo "You are not allowed to update rows in this table."
+    else
+        . ./update_row.sh
+    fi
 ;;
 
 "deleteRow")

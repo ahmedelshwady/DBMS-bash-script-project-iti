@@ -10,7 +10,7 @@ do
     colname=$(cut -d ':' -f 1 <<< "$column")
     coltype=$(cut -d ':' -f 2 <<< "$column")
     declare -i pk_flag 
-    if [[ $( cut -d ':' -f 3 <<< "$column" ) == "pk" ]]; then
+    if [[ $( cut -d ':' -f 3 <<< "$column" ) == "PK" ]]; then
         pk_flag=1
     else
         pk_flag=0
@@ -29,7 +29,7 @@ do
     if [[ $pk_flag -eq 1 ]]; then
         
         while true ; do
-            search_column=$(cut -d ',' -f "$i" "./databases/$current_database/$tableName" | grep -xF  "$value")
+            search_column=$(cut -d',' -f $i "./databases/$current_database/$tableName" | grep -xF  $value)
             if [[ $search_column == "" ]]; then
                 break
             fi
