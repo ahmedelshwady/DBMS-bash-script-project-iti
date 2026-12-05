@@ -1,7 +1,7 @@
 #! /usr/bin/bash
 echo you are now inside $selectedDb database
 
-select option in createTable show_tables dropTable selectData insertData updateData deleteData exit
+select option in createTable show_tables dropTable selectRow insertRow updateRow deleteRow exit
 do 
 case $option in
 
@@ -40,6 +40,16 @@ case $option in
 
 
 "dropTable")
+    read -p "Enter table name to drop: " tableName
+    if [ ! -f "./databases/$current_database/$tableName" ]; then
+        echo "Table does not exist."
+    elif [ ! -u "./databases/$current_database/" ]; then
+        echo "You are not allowed to drop tables in this database."
+    else
+        rm "./databases/$current_database/$tableName"
+        rm "./databases/$current_database/.$tableName"
+        echo "Table dropped successfully."
+    fi
 ;;
 
 "selectData")
@@ -53,26 +63,37 @@ case $option in
 	fi
 ;;
 
-"insertData")
-    read -p "Enter table name to insert data into: " tableName
+"insertRow")
+    read -p "Enter table name to insert Row into: " tableName
     if [ ! -f "./databases/$current_database/$tableName" ]; then
         echo "Table does not exist."
+    elif [ ! -w "./databases/$current_database/$tableName" ]; then
+        echo "You are not allowed to insert rows into this table."
     else
         . ./insert_data.sh
     fi
 ;;
 
-"updateData")
+"updateRow")
+    read -p "Enter table name to update it's Row : " tableName
+    if [ ! -f "./databases/$current_database/$tableName" ]; then
+        echo "Table does not exist."
+    elif [ ! -w "./databases/$current_database/$tableName" ]; then
+        echo "You are not allowed to update rows in this table."
+    else
+        . ./update_row.sh
+    fi
 ;;
 
-"deleteData")
-	read -p "Are you sure you want to delete? (y/n)? " y
-
-	if [[ $y == "y" ]]; then
-    		. ./delete_date.sh
-	else
-    		break
-	fi
+"deleteRow")
+    read -p "Enter table name to delete Row from: " tableName
+    if [ ! -f "./databases/$current_database/$tableName" ]; then
+        echo "Table does not exist."
+    elif [ ! -w "./databases/$current_database/$tableName" ]; then
+        echo "You are not allowed to delete rows from this table."
+    else
+        . ./delete_data.sh
+    fi
 ;;
 
 *)
