@@ -63,6 +63,7 @@ case $option in
 	
 	# printing the data using by using a for loop to stop at the last cloumn 
 	awk -F, -v start="$start" -v end="$end" '{for (i = start; i <= end; i++) {printf "%-10s", $i; if (i < end) printf "| " } printf "\n"}' "./databases/$current_database/$tableName"
+	
 ;;
 
 
