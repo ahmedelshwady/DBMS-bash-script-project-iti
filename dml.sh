@@ -1,9 +1,16 @@
 #! /usr/bin/bash
 echo you are now inside $selectedDb database
 
-select option in createTable show_tables dropTable selectData insertData updateData deleteData exit
-do 
+while true; do
+
+    option=$(zenity --list  --title="you are now inside: $current_database database"    --text="Choose an option:"  --column="options" createTable show_tables dropTable selectData insertData updateData deleteData exit)
+
+    if [[ $? -ne 0 ]]; then
+        break
+    fi
+  
 case $option in
+
 
 "exit")
     break
@@ -12,7 +19,7 @@ case $option in
 "createTable")
     while true
     do
-        read -p "Enter table name: " tableName
+	tableName=$(zenity --entry --title="Create a table" --text="Enter table name:")
 
         if [[ $tableName == +([a-zA-Z0-9_-]) ]]; then
             break
@@ -31,29 +38,47 @@ case $option in
 ;;
 
 "show_tables")
+
     if [[ $(ls ./databases/$current_database) == "" ]]; then
-        echo "No tables found in the database."
+        zenity --info --text="the database is empty"
     else
-        ls ./databases/$current_database
-    fi
+	    echo "Tables found: $(ls ./databases/$current_database)"
+	    zenity --list --title="Database tables are:" --text="Tables in $current_database database:" --column="Table Name" $(ls ./databases/$current_database)
+   fi
 ;;
 
 
 "dropTable")
+    tableName=$(zenity --list --title="Drop a table from the database" --text="Please select a table to be dropped:" --column="Table Name" $(ls ./databases/$current_database))
+
+    if [[ $? -eq 0 ]]; then
+        if [[ -f "./databases/$current_database/$tableName" ]]; then
+            rm "./databases/$current_database/$tableName"
+            rm "./databases/$current_database/.$tableName"
+            zenity --info --text="$tableName table is dropped successfully"
+        else
+            zenity --error --text="Table does not exist."
+        fi
+    fi
+
 ;;
 
 "selectData")
-## prompt the user to choose a table and validate if  it exist
-	while true; do
-	 read -p "Enter table name to select the data from: " tableName
-	  if [ ! -f "./databases/$current_database/$tableName" ]; then
-	    echo "Table does not exist."
-	  else
-## run the select data script
-	. ./select.sh
-	fi
-	done
-;;
+	
+# prompt the user to choose a table and validate if  it exist
+    tableName=$(zenity --list --title="Select Data" --text="Select a table:" --column="Table Name" $(ls ./databases/$current_database))
+
+    if [[ $? -eq 0 ]]; then
+        if [[ -f "./databases/$current_database/$tableName" ]]; then
+        
+            ## run the select data script
+            . ./select.sh
+        else
+            zenity --error --text="Table does not exist."
+        fi
+    fi
+
+;;	
 
 "insertData")
     read -p "Enter table name to insert data into: " tableName
@@ -80,5 +105,5 @@ case $option in
 *)
     echo "Invalid option please select a valid option"
 esac
-REPLY=
+#REPLY=
 done 

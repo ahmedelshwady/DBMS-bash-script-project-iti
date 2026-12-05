@@ -71,20 +71,25 @@ case $option in
 
 "selectDB")
    
-   while true; do
-   selectedDb=$(zenity --entry --title="Select Database" --text="Please enter database name:")
 
-    if [[ -e ./databases/$selectedDb && -r ./databases/$selectedDb ]]
+	
+  selectedDb=$(zenity --list --title="Select Database" --text="Please select a database:" --column="Database Name" $(ls ./databases/))
+
+    if [[ $? -ne 0 ]]; then
+        break
+    fi
+
+    if [[ -e ./databases/$selectedDb && -r ./databases/$selectedDb && -d ./databases/$selectedDb ]]
     then
         current_database=$selectedDb
-       zenity --info --text="$selectedDb Database is selected"
-       
+        zenity --info --text="$selectedDb Database is selected"
+
         . ./dml.sh
-        
+
     else
-    	zenity --error --text="Database is not exist" 
+        zenity --error --text="Database is not exist"
     fi
-    done
+
     
 ;;
 "show_databases")
