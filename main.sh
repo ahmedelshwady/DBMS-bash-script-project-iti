@@ -1,20 +1,20 @@
 #! /usr/bin/bash
 shopt -s extglob
 
-if [ -e /home/shawdaz/iti/bash_script/project ]
+if [ -e /home/$USER/iti/bash_script/project ]
 then
-    cd /home/shawdaz/iti/bash_script/project
+    cd /home/$USER/iti/bash_script/project
     echo "DBMS is ready"
 
 else
-    mkdir /home/shawdaz/iti/bash_script/project
-    cd /home/shawdaz/iti/bash_script/project
+    mkdir /home/$USER/iti/bash_script/project
+    cd /home/$USER/iti/bash_script/project
     echo "DBMS is ready"
 fi
 
-if [ ! -e /home/shawdaz/iti/bash_script/project/databases ]
+if [ ! -e /home/$USER/iti/bash_script/project/databases ]
 then
-    mkdir /home/shawdaz/iti/bash_script/project/databases
+    mkdir /home/$USER/iti/bash_script/project/databases
 fi
 
 select option in createDB show_databases selectDB dropDB renameDB exit
