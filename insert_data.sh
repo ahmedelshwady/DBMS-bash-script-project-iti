@@ -10,22 +10,38 @@ do
     colname=$(cut -d ':' -f 1 <<< "$column")
     coltype=$(cut -d ':' -f 2 <<< "$column")
     declare -i pk_flag 
-    if [[ $( cut -d ':' -f 3 <<< "$column" ) == "pk" ]]; then
+    if [[ $( cut -d ':' -f 3 <<< "$column" ) == "PK" ]]; then
         pk_flag=1
     else
         pk_flag=0
     fi
-    read -p "Enter value for column $colname of type $coltype: " value
+    
+	value=$(zenity --entry --title="Insert Data" --text="Enter value for column $colname of type $coltype:")
+
+	if [[ $? -ne 0 ]]; then
+	    return
+	fi
 
     if [[ $coltype == "int" ]]; then
         while [[ $value != +([0-9]) ]];  do
-            read -p "Invalid input. Please enter an integer value for column $colname: " value
+        
+	  value=$(zenity --entry --title="Invalid Input" --text="Invalid input. Please enter an integer value for column $colname:")
+
+		if [[ $? -ne 0 ]]; then
+		    return
+        	fi  
         done
+        
     elif [[ $coltype == "string" ]]; then
         while [[ $value != +([a-zA-Z0-9_-]) ]]; do
-            read -p "Invalid input. Please enter a string value for column $colname: " value
+            value=$(zenity --entry --title="Invalid Input" --text="Invalid input. Please enter a string value for column $colname:")
+
+            if [[ $? -ne 0 ]]; then
+                return
+            fi
         done
     fi
+        
     if [[ $pk_flag -eq 1 ]]; then
         
         while true ; do
@@ -33,10 +49,15 @@ do
             if [[ $search_column == "" ]]; then
                 break
             fi
-            read -p "Value already exists for primary key column $colname. Please enter a unique value: " value
+		value=$(zenity --entry --title="Duplicate Primary Key" --text="Value already exists for primary key column $colname. Please enter a unique value:")
+
+		if [[ $? -ne 0 ]]; then
+		    return
+		fi
         done
     fi
     row_values+="$value,"
 done 
 row_values=$(echo "$row_values" | sed 's/.$//')
 echo "$row_values" >> "./databases/$current_database/$tableName"
+zenity --info --text="Data inserted successfully into $tableName."

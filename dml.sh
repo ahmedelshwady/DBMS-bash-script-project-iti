@@ -24,12 +24,12 @@ case $option in
         if [[ $tableName == +([a-zA-Z0-9_-]) ]]; then
             break
         else
-            echo "Invalid name! Use only letters, numbers, _ and -."
+          zenity --error --text="Invalid name! Use only letters, numbers, _ and -."
         fi
     done
     
     if [ -f "./databases/$current_database/$tableName" ]; then
-        echo "Table already exists."
+	zenity --error --text="Table already exists."
     else
         touch "./databases/$current_database/$tableName" 
         touch "./databases/$current_database/.$tableName"
@@ -81,12 +81,19 @@ case $option in
 ;;	
 
 "insertData")
-    read -p "Enter table name to insert data into: " tableName
-    if [ ! -f "./databases/$current_database/$tableName" ]; then
-        echo "Table does not exist."
-    else
-        . ./insert_data.sh
-    fi
+
+	if [[ $? -eq 0 ]]; then
+
+	    tableName=$(zenity --list --title="Insert Data" --text="Select a table to insert data into:" --column="Table Name" $(ls "./databases/$current_database"))
+
+	    if [[ $? -eq 0 ]]; then
+		if [ ! -f "./databases/$current_database/$tableName" ]; then
+		    zenity --error --text="Table does not exist."
+		else
+		    . ./insert_data.sh
+		fi
+	    fi
+	fi
 ;;
 
 "updateData")
