@@ -3,7 +3,7 @@ echo you are now inside $selectedDb database
 
 while true; do
 
-    option=$(zenity --list  --title="you are now inside: $current_database database"    --text="Choose an option:"  --column="options" createTable show_tables dropTable selectData insertData updateData deleteData exit)
+option=$(zenity --list --title="you are now inside: $current_database database" --width=450 --height=400 --text="Choose an option:" --column="options" createTable show_tables dropTable selectData insertData updateData deleteData exit)
 
     if [[ $? -ne 0 ]]; then
         break
@@ -100,10 +100,16 @@ case $option in
 ;;
 
 "deleteData")
-	read -p "Are you sure you want to delete? (y/n)? " y
+	y=$(zenity --question --title="Delete Data" --text="Are you sure you want to delete?" --ok-label="Yes" --cancel-label="No")
+
+	if [[ $? -eq 0 ]]; then
+	    . ./delete_data.sh
+	else
+	    break
+	fi
 
 	if [[ $y == "y" ]]; then
-    		. ./delete_date.sh
+    		. ./delete_data.sh
 	else
     		break
 	fi

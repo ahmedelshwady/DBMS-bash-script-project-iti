@@ -19,11 +19,8 @@ fi
 
 while true
 do
-    option=$(zenity --list \
-        --title="Bash DBMS Main Menu" \
-        --text="Choose an option:" \
-        --column="options" \
-        createDB show_databases selectDB dropDB renameDB exit)
+
+option=$(zenity --list --title="Bash DBMS Main Menu" --text="Choose an option:" --column="options" --width=450 --height=400 createDB show_databases selectDB dropDB renameDB exit)
 
     if [[ $? -ne 0 ]]; then
         break
