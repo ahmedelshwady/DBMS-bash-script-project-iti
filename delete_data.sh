@@ -3,36 +3,65 @@ shopt -s extglob
 
 column_names_datatype=$(cut -d':' -f1,2 "./databases/$current_database/.$tableName")
 
-echo "choose a column from $tableName table to filter by:"
+column_name=$(zenity --entry --title="Delete Data" --text="Choose a column from $tableName table to filter by:")
 
-read -p "Enter column name : " column_name
+if [[ $? -ne 0 ]]; then
+    return
+fi
 
 while true; do
     if [[ $column_name != $object_name ]]; then
-        echo "invalid column name!"
-        read -p "Enter column name : " column_name
+	zenity --error --text="Invalid column name!"
+
+	column_name=$(zenity --entry --title="Delete Data" --text="Enter column name:")
+
+	if [[ $? -ne 0 ]]; then
+	    return
+	fi
     else
         if ! grep -q "^$column_name:" <<< "$column_names_datatype"  ; then
-            echo "Column does not exist in the table."
-            read -p "Enter column name : " column_name
+
+		zenity --error --text="Column does not exist in the table."
+
+		column_name=$(zenity --entry --title="Delete Data" --text="Enter column name:")
+
+		if [[ $? -ne 0 ]]; then
+		    return
+		fi
         else
             break
         fi
     fi
 done
 
-datatype=$(grep -o "^$column_name:[^ ]*" <<< "$column_names_datatype" | cut -d':' -f2)
+	datatype=$(grep -o "^$column_name:[^ ]*" <<< "$column_names_datatype" | cut -d':' -f2)
 
-read -p "Enter value to filter by : " value
+	value=$(zenity --entry --title="Delete Data" --text="Enter value to filter by:")
+
+	if [[ $? -ne 0 ]]; then
+	    return
+	fi
+
 while true; do
     if [[ $datatype == "int" && $value != $signed_numbers ]]; then
-        echo "Invalid value! Expected an integer."
-        read -p "Enter value to filter by: " value
-    elif [[ $datatype == "string" && $value != $object_name ]]; then
-        echo "Invalid value! Expected a string."
-        read -p "Enter value to filter by: " value
-    else
-        break
+	zenity --error --text="Invalid value! Expected an integer."
+
+	value=$(zenity --entry --title="Delete Data" --text="Enter value to filter by:")
+
+	if [[ $? -ne 0 ]]; then
+	    return
+	fi
+
+    elif [[ $datatype == "string" && ( $value != +([a-zA-Z0-9_-]) || ! $value == *[a-zA-Z]* ) ]]; then
+	zenity --error --text="Invalid value! Expected a string containing at least one letter."
+
+	value=$(zenity --entry --title="Delete Data" --text="Enter value to filter by:")
+
+	if [[ $? -ne 0 ]]; then
+	    return
+	fi
+	    else
+		break
     fi
 done
 
@@ -41,9 +70,11 @@ field_number=$(grep -n "^$column_name:" "./databases/$current_database/.$tableNa
 deleted_lines=$(grep -xn "^$value$" <(cut -d',' -f"$field_number" "./databases/$current_database/$tableName") | cut -d':' -f1)
 
 if [[  $deleted_lines == "" ]]; then
-    echo "No matching records found."
+    zenity --info --text="No matching records found."
 else
     while read -r line; do
         sed -i "${line}d" "./databases/$current_database/$tableName"
     done < <(sort -rn <<< "$deleted_lines")
+
+    zenity --info --text="Data deleted successfully."
 fi

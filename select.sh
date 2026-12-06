@@ -33,67 +33,52 @@ do
 ;;
 
 "select_a_specific_column")
-	 input=$(zenity --forms --title="Select Data" \
-	     --text="Use column names separated by commas. Use * for all columns. Filter is optional." \
-	     --add-entry="Columns (name,name or *)" \
-	     --add-entry="Filter column" \
-	     --add-entry="Equals value")
-	 if [[ $? -ne 0 ]]; then
-	     continue
-	 fi
 
-	 IFS='|' read -r selected_columns filter_column filter_value <<< "$input"
-	 result=$(awk -F ',' -v schema="./databases/$current_database/.$tableName" \
-	     -v selected_columns="$selected_columns" \
-	     -v filter_column="$filter_column" -v filter_value="$filter_value" '
-	     BEGIN {
-	         while ((getline line < schema) > 0) {
-	             split(line, column, ":")
-	             names[++column_count] = column[1]
-             col_index[column[1]] = column_count
-	         }
-	         close(schema)
+	 # the number of columns in each table  using wc -l to count the lines in each .table file
+	 n_cols=$(wc -l < "./databases/$current_database/.$tableName")
+	 
+  	
+  	# reading the user input
+  	while true; do
+  	
+	input=$(zenity --forms --title="Select Columns" --text="Enter the range of column(s) you want to select:" --add-entry="Start" --add-entry="End")
 
-	         if (selected_columns == "" || selected_columns == "*") {
-	             for (i=1; i<=column_count; i++) selected[i] = i
-	             selected_count = column_count
-	         } else {
-	             selected_count = split(selected_columns, selected, ",")
-	             for (i=1; i<=selected_count; i++) {
-	                 gsub(/^ +| +$/, "", selected[i])
-                 if (!(selected[i] in col_index)) {
-	                     print "Unknown column: " selected[i]
-	                     exit
-	                 }
-                 selected[i] = col_index[selected[i]]
-	             }
-	         }
+	if [[ $? -ne 0 ]]; then
+	    break
+	fi
 
-	         if (filter_column != "") {
-             if (!(filter_column in col_index) || filter_value == "") {
-	                 print "Enter a valid filter column and a non-empty value."
-	                 exit
-	             }
-             filter_index = col_index[filter_column]
-	         }
+	IFS="|" read -r start end <<< "$input"
 
-	         output = ""
-	         for (i=1; i<=selected_count; i++) {
-	             if (i > 1) output = output ","
-	             output = output names[selected[i]]
-	         }
-	         print output
-	     }
-	     NF > 0 && (!filter_index || $filter_index == filter_value) {
-	         output = ""
-	         for (i=1; i<=selected_count; i++) {
-	             if (i > 1) output = output ","
-             output = output $(selected[i])
-	         }
-	         print output
-	     }
-	 ' "./databases/$current_database/$tableName")
-	 zenity --text-info --title="Table: $tableName" --width=600 --height=400 <<< "$result"
+	# if the user input only one value then the end = start single column again
+	if [[ -z $end ]]; then
+		end=$start
+	fi
+	
+	# making sure the user input only valid datatype (int)
+	if  [[ $start =~ ^[0-9]+$ && $end =~ ^[0-9]+$ ]]; then
+	
+		# validating that the user must input a range from 1 to #_of_column (n_cols)
+		# and the that the start must be smaller than the end
+		if (( $start < 1 || $end > $n_cols || $start > $end || $start > $n_cols)); then
+			zenity --error --text="Please enter a valid range (1-$n_cols)"
+		else
+			break
+		fi
+		
+	else
+			zenity --error --text="Please enter a valid range datatype"
+		
+	fi
+
+	done
+	
+	# print the columns names
+	headers=$(awk -F: -v start="$start" -v end="$end" '{if (NR >= start && NR <= end) {printf "%-15s", $1; if (NR < end) printf "| "}} END {printf "\n"}' "./databases/$current_database/.$tableName")
+	
+	# print the data
+	data=$(awk -F, -v start="$start" -v end="$end" '{for (i = start; i <= end; i++) {printf "%-15s", $i; if (i < end) printf "| " } printf "\n"}' "./databases/$current_database/$tableName")
+
+	zenity --text-info --title="Table: $tableName" --width=600 --height=400 --font="Monospace" --filename=<(printf "%s\n%s" "$headers" "$data")
 ;;
 
 
@@ -105,17 +90,3 @@ do
 esac
 #REPLY=
 done
-
-
-
-
-
-
-
-
-
-
-
-
-
-

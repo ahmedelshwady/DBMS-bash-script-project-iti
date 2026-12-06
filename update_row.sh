@@ -1,58 +1,95 @@
 #! /usr/bin/bash
 shopt -s extglob
 
-read -p "Enter the column you want to use to identify the row: " columnName
+columnName=$(zenity --entry --title="Update Data" --text="Enter the column you want to use to identify the row:")
+
+if [[ $? -ne 0 ]]; then
+    return
+fi
+
 if [[ $columnName == $object_name ]]; then
     if [[ ! $(cut -d ':' -f1 "./databases/$current_database/.$tableName" |grep -xF "$columnName") ]]; then
-        echo "Column does not exist in the table."
+        zenity --error --text="Column does not exist in the table."
         return
     fi
 else
-    echo "Invalid column name! Use only letters, numbers, _ and -."
+    zenity --error --text="Invalid column name! Use only letters, numbers, _ and -."
     return
 fi
 columnIndex=$(cut -d ':' -f1 "./databases/$current_database/.$tableName" |grep -nxF "$columnName" | cut -d ':' -f1 )
 columntype=$(sed -n "${columnIndex}p" "./databases/$current_database/.$tableName" | cut -d ':' -f2)
 
-read -p "Enter the value for the identified column: " rowValue
+rowValue=$(zenity --entry --title="Update Data" --text="Enter the value for the identified column:")
+
+if [[ $? -ne 0 ]]; then
+    return
+fi
+
 if [[ $columntype == "int" ]]; then
     while [[ $rowValue != $numbers ]];  do
-        read -p "Invalid input. Please enter an integer value for column $columnName: " rowValue
+        rowValue=$(zenity --entry --title="Invalid Input" --text="Invalid input. Please enter an integer value for column $columnName:")
+
+        if [[ $? -ne 0 ]]; then
+            return
+        fi
     done
 elif [[ $columntype == "string" ]]; then
     while [[ $rowValue != $object_name ]]; do
-        read -p "Invalid input. Please enter a string value for column $columnName: " rowValue
+        rowValue=$(zenity --entry --title="Invalid Input" --text="Invalid input. Please enter a string value for column $columnName:")
+
+        if [[ $? -ne 0 ]]; then
+            return
+        fi
     done
 fi
+
 searchResult=$(cut -d ',' -f"$columnIndex" "./databases/$current_database/$tableName" | grep -nxF "$rowValue" | cut -d ':' -f1)
 if [[ $searchResult == "" ]]; then
-    echo "no Row matching was found."
+    zenity --error --text="no Row matching was found."
     return
 fi
 
 
-read -p "Which column do you want to update? " updateColumn
+updateColumn=$(zenity --entry --title="Update Data" --text="Which column do you want to update?")
+
+if [[ $? -ne 0 ]]; then
+    return
+fi
+
 if [[ $updateColumn == $object_name ]]; then
     if [[ ! $(cut -d ':' -f1 "./databases/$current_database/.$tableName" |grep -xF "$updateColumn") ]]; then
-        echo "Column does not exist in the table."
+        zenity --error --text="Column does not exist in the table."
         return
     fi
 else
-    echo "Invalid column name! Use only letters, numbers, _ and -."
+    zenity --error --text="Invalid column name! Use only letters, numbers, _ and -."
     return
 fi
 updatecolumnIndex=$(cut -d ':' -f1 "./databases/$current_database/.$tableName" | grep -nxF "$updateColumn" | cut -d ':' -f1)
 updatecolumntype=$(sed -n "${updatecolumnIndex}p" "./databases/$current_database/.$tableName" | cut -d ':' -f2 )
 
 
-read -p "Enter the new value for the column: " newValue
+newValue=$(zenity --entry --title="Update Data" --text="Enter the new value for the column:")
+
+if [[ $? -ne 0 ]]; then
+    return
+fi
+
 if [[ $updatecolumntype == "int" ]]; then
     while [[ $newValue != $numbers ]];  do
-        read -p "Invalid input. Please enter an integer value for column $updateColumn: " newValue
+        newValue=$(zenity --entry --title="Invalid Input" --text="Invalid input. Please enter an integer value for column $updateColumn:")
+
+        if [[ $? -ne 0 ]]; then
+            return
+        fi
     done
 elif [[ $updatecolumntype == "string" ]]; then
     while [[ $newValue != $object_name ]]; do
-        read -p "Invalid input. Please enter a string value for column $updateColumn: " newValue
+        newValue=$(zenity --entry --title="Invalid Input" --text="Invalid input. Please enter a string value for column $updateColumn:")
+
+        if [[ $? -ne 0 ]]; then
+            return
+        fi
     done
 fi
 
@@ -68,7 +105,7 @@ if [[ $(cut -d ':' -f3 "./databases/$current_database/.$tableName" | sed -n "${u
         END { exit !(found || targets > 1) }
     ' "./databases/$current_database/$tableName")
     if [[ $? -eq 0 ]]; then
-        echo "That value already exists in the primary key column. No rows were updated."
+        zenity --error --text="That value already exists in the primary key column. No rows were updated."
         return
     fi
 fi
@@ -88,3 +125,4 @@ awk -F ',' -v OFS=',' \
 cat "./databases/$current_database/temp_table" > "./databases/$current_database/$tableName"
 rm "./databases/$current_database/temp_table"
 
+zenity --info --text="Row updated successfully."

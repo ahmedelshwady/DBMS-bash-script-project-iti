@@ -81,36 +81,50 @@ case $option in
 ;;	
 
 "insertRow")
-    read -p "Enter table name to insert Row into: " tableName
-    if [ ! -f "./databases/$current_database/$tableName" ]; then
-        echo "Table does not exist."
-    elif [ ! -w "./databases/$current_database/$tableName" ]; then
-        echo "You are not allowed to insert rows into this table."
-    else
-        . ./insert_data.sh
-    fi
+   
+if [[ $? -eq 0 ]]; then
+
+tableName=$(zenity --list --title="Insert Data" --text="Select a table to insert data into:" --column="Table Name" $(ls "./databases/$current_database"))
+
+	    if [[ $? -eq 0 ]]; then
+		if [ ! -f "./databases/$current_database/$tableName" ]; then
+		    zenity --error --text="Table does not exist."
+		else
+		    . ./insert_data.sh
+		fi
+	    fi
+fi    
+    
 ;;
 
 "updateRow")
-    read -p "Enter table name to update it's Row : " tableName
+tableName=$(zenity --list --title="Update Data" --text="Select a table to update its rows:" --column="Table Name" $(ls "./databases/$current_database"))
+
+if [[ $? -eq 0 ]]; then
     if [ ! -f "./databases/$current_database/$tableName" ]; then
-        echo "Table does not exist."
+        zenity --error --text="Table does not exist."
     elif [ ! -w "./databases/$current_database/$tableName" ]; then
-        echo "You are not allowed to update rows in this table."
+        zenity --error --text="You are not allowed to update rows in this table."
     else
         . ./update_row.sh
     fi
+fi
 ;;
 
 "deleteRow")
-    read -p "Enter table name to delete Row from: " tableName
-    if [ ! -f "./databases/$current_database/$tableName" ]; then
-        echo "Table does not exist."
-    elif [ ! -w "./databases/$current_database/$tableName" ]; then
-        echo "You are not allowed to delete rows from this table."
-    else
-        . ./delete_data.sh
-    fi
+	y=$(zenity --question --title="Delete Data" --text="Are you sure you want to delete?" --ok-label="Yes" --cancel-label="No")
+
+	if [[ $? -eq 0 ]]; then
+	    . ./delete_data.sh
+	else
+	    break
+	fi
+
+	if [[ $y == "y" ]]; then
+    		. ./delete_data.sh
+	else
+    		break
+	fi
 ;;
 
 *)
