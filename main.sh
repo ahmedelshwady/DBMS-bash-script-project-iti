@@ -73,7 +73,7 @@ case $option in
   selectedDb=$(zenity --list --title="Select Database" --text="Please select a database:" --column="Database Name" $(ls ./databases/))
 
     if [[ $? -ne 0 ]]; then
-        break
+        continue
     fi
 
     if [[ -e ./databases/$selectedDb && -r ./databases/$selectedDb && -d ./databases/$selectedDb ]]

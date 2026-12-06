@@ -97,6 +97,17 @@ case $option in
 ;;
 
 "updateData")
+	tableName=$(zenity --list --title="Update Data" --text="Select a table to update its rows:" --column="Table Name" $(ls "./databases/$current_database"))
+
+if [[ $? -eq 0 ]]; then
+    if [ ! -f "./databases/$current_database/$tableName" ]; then
+        zenity --error --text="Table does not exist."
+    elif [ ! -w "./databases/$current_database/$tableName" ]; then
+        zenity --error --text="You are not allowed to update rows in this table."
+    else
+        . ./update_row.sh
+    fi
+fi
 ;;
 
 "deleteData")
