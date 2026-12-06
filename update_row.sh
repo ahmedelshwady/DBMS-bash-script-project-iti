@@ -2,7 +2,7 @@
 shopt -s extglob
 
 read -p "Enter the column you want to use to identify the row: " columnName
-if [[ $columnName == +([a-zA-Z0-9_-]) ]]; then
+if [[ $columnName == $object_name ]]; then
     if [[ ! $(cut -d ':' -f1 "./databases/$current_database/.$tableName" |grep -xF "$columnName") ]]; then
         echo "Column does not exist in the table."
         return
@@ -16,11 +16,11 @@ columntype=$(sed -n "${columnIndex}p" "./databases/$current_database/.$tableName
 
 read -p "Enter the value for the identified column: " rowValue
 if [[ $columntype == "int" ]]; then
-    while [[ $rowValue != +([0-9]) ]];  do
+    while [[ $rowValue != $numbers ]];  do
         read -p "Invalid input. Please enter an integer value for column $columnName: " rowValue
     done
 elif [[ $columntype == "string" ]]; then
-    while [[ $rowValue != +([a-zA-Z0-9_-]) ]]; do
+    while [[ $rowValue != $object_name ]]; do
         read -p "Invalid input. Please enter a string value for column $columnName: " rowValue
     done
 fi
@@ -32,7 +32,7 @@ fi
 
 
 read -p "Which column do you want to update? " updateColumn
-if [[ $updateColumn == +([a-zA-Z0-9_-]) ]]; then
+if [[ $updateColumn == $object_name ]]; then
     if [[ ! $(cut -d ':' -f1 "./databases/$current_database/.$tableName" |grep -xF "$updateColumn") ]]; then
         echo "Column does not exist in the table."
         return
@@ -47,11 +47,11 @@ updatecolumntype=$(sed -n "${updatecolumnIndex}p" "./databases/$current_database
 
 read -p "Enter the new value for the column: " newValue
 if [[ $updatecolumntype == "int" ]]; then
-    while [[ $newValue != +([0-9]) ]];  do
+    while [[ $newValue != $numbers ]];  do
         read -p "Invalid input. Please enter an integer value for column $updateColumn: " newValue
     done
 elif [[ $updatecolumntype == "string" ]]; then
-    while [[ $newValue != +([a-zA-Z0-9_-]) ]]; do
+    while [[ $newValue != $object_name ]]; do
         read -p "Invalid input. Please enter a string value for column $updateColumn: " newValue
     done
 fi

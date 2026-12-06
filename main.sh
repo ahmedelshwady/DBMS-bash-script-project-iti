@@ -1,5 +1,6 @@
 #! /usr/bin/bash
 shopt -s extglob
+. ./validation.sh
 
 if [ -e /home/$USER/iti/bash_script/project ]
 then
@@ -32,7 +33,7 @@ case $option in
     do
         read -p "Please Enter Database name: " dbName
 
-        if [[ $dbName == +([a-zA-Z0-9_-]) ]]; then
+        if [[ $dbName == $object_name ]]; then
             break
         else
             echo "Invalid name! Use only letters, numbers, _ and -."
@@ -90,7 +91,7 @@ case $option in
         do
             read -p "Please Enter new Database name: " newDb
 
-            if [[ $newDb == +([a-zA-Z0-9_-]) ]]; then
+            if [[ $newDb == $object_name ]]; then
                 break
             else
                 echo "Invalid name! Use only letters, numbers, _ and -."

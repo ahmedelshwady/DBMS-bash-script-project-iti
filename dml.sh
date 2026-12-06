@@ -1,7 +1,7 @@
 #! /usr/bin/bash
 echo you are now inside $selectedDb database
 
-select option in createTable show_tables dropTable selectRow insertRow updateRow deleteRow exit
+select option in createTable show_tables dropTable selectData insertRow updateRow deleteRow exit
 do 
 case $option in
 
@@ -14,7 +14,7 @@ case $option in
     do
         read -p "Enter table name: " tableName
 
-        if [[ $tableName == +([a-zA-Z0-9_-]) ]]; then
+        if [[ $tableName == $object_name ]]; then
             break
         else
             echo "Invalid name! Use only letters, numbers, _ and -."

@@ -8,7 +8,7 @@ echo "choose a column from $tableName table to filter by:"
 read -p "Enter column name : " column_name
 
 while true; do
-    if [[ $column_name != +([a-zA-Z0-9_-]) ]]; then
+    if [[ $column_name != $object_name ]]; then
         echo "invalid column name!"
         read -p "Enter column name : " column_name
     else
@@ -25,10 +25,10 @@ datatype=$(grep -o "^$column_name:[^ ]*" <<< "$column_names_datatype" | cut -d':
 
 read -p "Enter value to filter by : " value
 while true; do
-    if [[ $datatype == "int" && $value != -+([0-9]) && $value != +([0-9]) ]]; then
+    if [[ $datatype == "int" && $value != $signed_numbers ]]; then
         echo "Invalid value! Expected an integer."
         read -p "Enter value to filter by: " value
-    elif [[ $datatype == "string" && $value != +([a-zA-Z]) ]]; then
+    elif [[ $datatype == "string" && $value != $object_name ]]; then
         echo "Invalid value! Expected a string."
         read -p "Enter value to filter by: " value
     else

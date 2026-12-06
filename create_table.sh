@@ -6,7 +6,7 @@ while true
 do
     read -p "How many columns do you want to add to the table? " col_numb
 
-    if [[ $col_numb == +([0-9]) && $col_numb -gt 0 ]]; then
+    if [[ $col_numb == $numbers && $col_numb -gt 0 ]]; then
         break
     fi
 
@@ -21,7 +21,7 @@ do
         do
         read -p "Enter column $i name: " col_name
 
-        if [[ $col_name == +([a-zA-Z0-9_-]) ]]; then
+        if [[ $col_name == $object_name ]]; then
             break
         else
             echo "Invalid name! Use only letters, numbers, _ and -."

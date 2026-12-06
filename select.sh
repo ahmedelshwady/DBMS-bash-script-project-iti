@@ -34,7 +34,7 @@ case $option in
 		done
 	
 	# making sure the user input only valid datatype (int)
-		while ! [[ $start =~ ^[0-9]+$ && $end =~ ^[0-9]+$ ]]; do
+		while [[ $start != $numbers || $end != $numbers ]]; do
 			echo "please enter a valid range (1-9)"
 			read -p "Enter the range of column(s) you want to select: " start end
 		done
@@ -42,7 +42,7 @@ case $option in
 	# validating that the user must input a range from 1 to #_of_column (n_cols)
 	# and the that the start must be smaller than the end
 
-	n_cols=$(wc -l < "./databases/$current_database/$.tableName") # the number of columns in each table  using wc -l to count the lines in each .table file
+	n_cols=$(wc -l < "$DB_DIR/$current_database/.$tableName") # number of columns in the table
 
 	while (( $start < 1 || $end > n_cols || $start > $end)); do
 		echo "please enter a valide range (1-$n_cols)"
