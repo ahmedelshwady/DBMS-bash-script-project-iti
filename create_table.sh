@@ -33,7 +33,11 @@ if [[ $? -ne 0 ]]; then
 fi
 
         if [[ $col_name == $object_name ]]; then
-            break
+            if cut -d ':' -f1 "./databases/$current_database/.$tableName" | grep -Fxq -- "$col_name"; then
+                zenity --error --text="Column name already exists. Please choose a different name."
+            else
+                break
+            fi
         else
 		zenity --error --text="Invalid name! Use only letters, numbers, _ and -."
         fi

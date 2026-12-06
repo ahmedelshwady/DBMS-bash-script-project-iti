@@ -3,7 +3,7 @@ echo you are now inside $selectedDb database
 
 while true; do
 
-    option=$(zenity --list  --title="you are now inside: $current_database database"    --text="Choose an option:"  --column="options" createTable show_tables dropTable selectData insertData updateData deleteData exit)
+    option=$(zenity --list  --title="you are now inside: $current_database database"    --text="Choose an option:"  --column="options" createTable show_tables dropTable selectData insertRow updateRow deleteRow exit)
 
     if [[ $? -ne 0 ]]; then
         break
@@ -28,7 +28,7 @@ case $option in
         fi
     done
     
-    if [ -f "./databases/$current_database/$tableName" ]; then
+    if [[ -e "./databases/$current_database/$tableName" || -e "./databases/$current_database/.$tableName" ]]; then
         echo "Table already exists."
     else
         touch "./databases/$current_database/$tableName" 

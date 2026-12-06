@@ -56,6 +56,23 @@ elif [[ $updatecolumntype == "string" ]]; then
     done
 fi
 
+# A primary-key update must not collide with a key on any other row.
+if [[ $(cut -d ':' -f3 "./databases/$current_database/.$tableName" | sed -n "${updatecolumnIndex}p") == "PK" ]]; then
+    duplicate=$(awk -F ',' \
+        -v searchCol="$columnIndex" \
+        -v searchValue="$rowValue" \
+        -v keyCol="$updatecolumnIndex" \
+        -v keyValue="$newValue" '
+        $searchCol == searchValue { targets++ }
+        $keyCol == keyValue && $searchCol != searchValue { found=1 }
+        END { exit !(found || targets > 1) }
+    ' "./databases/$current_database/$tableName")
+    if [[ $? -eq 0 ]]; then
+        echo "That value already exists in the primary key column. No rows were updated."
+        return
+    fi
+fi
+
 touch "./databases/$current_database/temp_table"
 awk -F ',' -v OFS=',' \
     -v searchCol="$columnIndex" \
