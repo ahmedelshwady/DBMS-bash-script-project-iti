@@ -52,7 +52,7 @@ case $option in
     tableName=$(zenity --list --title="Drop a table from the database" --text="Please select a table to be dropped:" --column="Table Name" $(ls ./databases/$current_database))
 
     if [[ $? -eq 0 ]]; then
-        if [[ -f "./databases/$current_database/$tableName" ]]; then
+        if [[ -f "./databases/$current_database/$tableName" && -w "./databases/$current_database/" ]]; then
             rm "./databases/$current_database/$tableName"
             rm "./databases/$current_database/.$tableName"
             zenity --info --text="$tableName table is dropped successfully"
@@ -80,26 +80,37 @@ case $option in
 
 ;;	
 
-"insertData")
-    read -p "Enter table name to insert data into: " tableName
+"insertRow")
+    read -p "Enter table name to insert Row into: " tableName
     if [ ! -f "./databases/$current_database/$tableName" ]; then
         echo "Table does not exist."
+    elif [ ! -w "./databases/$current_database/$tableName" ]; then
+        echo "You are not allowed to insert rows into this table."
     else
         . ./insert_data.sh
     fi
 ;;
 
-"updateData")
+"updateRow")
+    read -p "Enter table name to update it's Row : " tableName
+    if [ ! -f "./databases/$current_database/$tableName" ]; then
+        echo "Table does not exist."
+    elif [ ! -w "./databases/$current_database/$tableName" ]; then
+        echo "You are not allowed to update rows in this table."
+    else
+        . ./update_row.sh
+    fi
 ;;
 
-"deleteData")
-	read -p "Are you sure you want to delete? (y/n)? " y
-
-	if [[ $y == "y" ]]; then
-    		. ./delete_date.sh
-	else
-    		break
-	fi
+"deleteRow")
+    read -p "Enter table name to delete Row from: " tableName
+    if [ ! -f "./databases/$current_database/$tableName" ]; then
+        echo "Table does not exist."
+    elif [ ! -w "./databases/$current_database/$tableName" ]; then
+        echo "You are not allowed to delete rows from this table."
+    else
+        . ./delete_data.sh
+    fi
 ;;
 
 *)
