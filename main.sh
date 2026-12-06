@@ -1,5 +1,6 @@
 #! /usr/bin/bash
 shopt -s extglob
+. ./validation.sh
 
 if [ -e /home/$USER/iti/bash_script/project ]
 then
@@ -46,10 +47,10 @@ case $option in
     if [[ $? -eq 0 ]]; then
         while true
         do
-            if [[ $dbName == +([a-zA-Z0-9_-]) ]]; then
+            if [[ $dbName == $object_name ]]; then
                 break
             else
-                zenity --error --text="Invalid name! Use only letters, numbers, _ and -."
+                zenity --error --text="Invalid name! Use only letters, numbers, _."
                 dbName=$(zenity --entry --title="Create Database" --text="Please enter database name:")
 
                 if [[ $? -ne 0 ]]; then
@@ -137,7 +138,7 @@ case $option in
                     break
                 fi
 
-		    if [[ $newDb == +([a-zA-Z0-9_-]) ]]; then
+		    if [[ $newDb == $object_name ]]; then
 		        break
 		    else
                     	zenity --error --text="Invalid name! Use only letters, numbers, _ and -."

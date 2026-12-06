@@ -18,11 +18,11 @@ do
     read -p "Enter value for column $colname of type $coltype: " value
 
     if [[ $coltype == "int" ]]; then
-        while [[ $value != +([0-9]) ]];  do
+        while [[ $value != $numbers ]];  do
             read -p "Invalid input. Please enter an integer value for column $colname: " value
         done
     elif [[ $coltype == "string" ]]; then
-        while [[ $value != +([a-zA-Z0-9_-]) ]]; do
+        while [[ $value != $object_name ]]; do
             read -p "Invalid input. Please enter a string value for column $colname: " value
         done
     fi

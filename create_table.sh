@@ -12,7 +12,7 @@ if [[ $? -ne 0 ]]; then
     return
 fi
 
-    if [[ $col_numb == +([0-9]) && $col_numb -gt 0 ]]; then
+    if [[ $col_numb == $numbers && $col_numb -gt 0 ]]; then
         break
     fi
 
@@ -32,7 +32,7 @@ if [[ $? -ne 0 ]]; then
     return
 fi
 
-        if [[ $col_name == +([a-zA-Z0-9_-]) ]]; then
+        if [[ $col_name == $object_name ]]; then
             break
         else
 		zenity --error --text="Invalid name! Use only letters, numbers, _ and -."

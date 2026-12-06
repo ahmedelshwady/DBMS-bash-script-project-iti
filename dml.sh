@@ -21,7 +21,7 @@ case $option in
     do
 	tableName=$(zenity --entry --title="Create a table" --text="Enter table name:")
 
-        if [[ $tableName == +([a-zA-Z0-9_-]) ]]; then
+        if [[ $tableName == $object_name ]]; then
             break
         else
             echo "Invalid name! Use only letters, numbers, _ and -."
