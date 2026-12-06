@@ -4,30 +4,47 @@ shopt -s extglob
 
 while true
 do
-    read -p "How many columns do you want to add to the table? " col_numb
+
+col_numb=$(zenity --entry --title="Create Table" --text="How many columns do you want to add to the table?")
+
+if [[ $? -ne 0 ]]; then
+    rm "./databases/$current_database/$tableName" "./databases/$current_database/.$tableName"
+    return
+fi
 
     if [[ $col_numb == +([0-9]) && $col_numb -gt 0 ]]; then
         break
     fi
 
-    echo "Invalid number of columns!"
+	zenity --error --text="Invalid number of columns!"
 done
 
 pk_flag=0
 
 for (( i=1; i<=col_numb; i++ ))
 do
-    while true
-        do
-        read -p "Enter column $i name: " col_name
+
+    while true; do
+	col_name=$(zenity --entry --title="Create Table" --text="Enter column $i name:")
+
+if [[ $? -ne 0 ]]; then
+    rm "./databases/$current_database/$tableName" "./databases/$current_database/.$tableName"
+    return
+fi
 
         if [[ $col_name == +([a-zA-Z0-9_-]) ]]; then
             break
         else
-            echo "Invalid name! Use only letters, numbers, _ and -."
+		zenity --error --text="Invalid name! Use only letters, numbers, _ and -."
         fi
     done
-    read -p "Enter column $i data type (int/string): " col_type
+    
+	col_type=$(zenity --list --title="Column Data Type" --text="Select column $i data type:" --column="Data Type" int string)
+
+	if [[ $? -ne 0 ]]; then
+	    rm "./databases/$current_database/$tableName" "./databases/$current_database/.$tableName"
+	    return
+	fi
 
     if [[ $col_type != "int" && $col_type != "string" ]]; then
         echo "Invalid data type!"
@@ -36,14 +53,21 @@ do
     fi
 
     if [[ $pk_flag -eq 0 ]]; then
-        read -p "do you want this column to be the primary key? (y/n): " pk_choice
+    
+	pk_choice=$(zenity --list --title="Primary Key" --text="Do you want this column to be the primary key?" --column="Choice" y n)
+
+	if [[ $? -ne 0 ]]; then
+	    rm "./databases/$current_database/$tableName" "./databases/$current_database/.$tableName"
+	    return
+	fi
+        
         if [[ $pk_choice == "y" ]]; then
             pk_flag=1
             echo "$col_name:$col_type:PK" >> "./databases/$current_database/.$tableName"
         elif [[ $pk_choice == "n" ]]; then
             echo "$col_name:$col_type" >> "./databases/$current_database/.$tableName"
         else
-            echo "Invalid choice!"
+		zenity --error --text="Invalid choice!"
             ((i--))
             continue
         fi
@@ -51,4 +75,4 @@ do
         echo "$col_name:$col_type" >> "./databases/$current_database/.$tableName"
     fi
 done
-echo "Table $tableName created successfully."
+	zenity --info --text="Table $tableName created successfully."
